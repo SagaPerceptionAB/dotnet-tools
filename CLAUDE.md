@@ -21,6 +21,15 @@ machine-readable codes, JSON keys and flags are English (`docs/adr/0003`).
 - The slow `testgen init` test uses a `ProjectReference` (`TESTGEN_LIBRARY_PROJECT`), never a local feed: a package with a fixed
   version stays in the NuGet cache and the next run would test old code (`docs/adr/0007`).
 
+## CI
+
+- `ci.yml` runs on every pull request (the repo is public, so it costs no minutes) and its `changes` job picks what the change
+  affects; `ci klar` is the one result meant to be required. It also runs everything every Monday and on `workflow_dispatch`.
+- Before pushing, the local gate is `eng/check.sh`, run by the pre-push hook. Turn the hook on once per clone:
+  `git config core.hooksPath .githooks`. It tests the affected solutions and formats the ones whose C# changed, by the same
+  rules as `changes`; the samples, the package smoke test, CodeQL, audit and Windows stay in CI. Docs alone run nothing.
+  `eng/check.sh --all` runs everything it covers. Keep its rules in step with the `changes` job.
+
 ## Working agreement
 
 - Ask the owner one question at a time, in the question dialog (AskUserQuestion), recommended option first, and send a push notification just before it. Ask only what is genuinely theirs to decide; pick the obvious default yourself and say so.

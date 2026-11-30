@@ -73,7 +73,7 @@ licenser, se [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ```
 SagaPerception.Tools.slnx  alla projekt i en solution; komponenterna har också egna solutions
-eng/              Versions.props (paketens versioner, se "Släppa en ny version") och check-expected-failures.sh
+eng/              Versions.props (paketens versioner, se "Släppa en ny version"), check.sh (grinden före push) och skripten CI kör
 Directory.Build.props, Directory.Build.targets, Directory.Packages.props, global.json   gemensamma inställningar, paketversioner och SDK
 testgen/          testgen: src, tests, docs, testgen.slnx och README
 systemmap/        systemkartan: src, tests, SystemMap.slnx och README
@@ -113,6 +113,9 @@ dotnet pack systemmap/src/SystemMap.AspNetCore -c Release -o nupkg
 UI-testerna kör Chromium. `testgen init` installerar den; saknas den, kör `testgen init` igen (eller `pwsh <testprojekt>/bin/Debug/net10.0/playwright.ps1 install chromium`).
 
 Paketens versioner kommer från [eng/Versions.props](eng/Versions.props); `-p:Version` behövs inte.
+
+Före push: `eng/check.sh` testar det ändringen påverkar (samma regler som jobbet `changes` i ci.yml; exemplen, paketprovet,
+CodeQL och Windows körs bara i CI). Slå på hooken som kör den en gång per klon: `git config core.hooksPath .githooks`.
 
 ## Släppa en ny version
 

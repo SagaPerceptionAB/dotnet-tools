@@ -3,6 +3,7 @@
   <!-- Minsta möjliga app med AddOpenApi() (Microsoft.OpenApi 2.x) för testerna av SagaPerception.TestGen.NUnit. -->
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.OpenApi" />
   </ItemGroup>
 
 </Project>

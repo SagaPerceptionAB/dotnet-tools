@@ -19,6 +19,22 @@ export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 step() { printf '\n==> %s\n' "$*"; }
 fail() { printf 'FEL: %s\n' "$*" >&2; exit 1; }
 
+# Smart App Control i Windows blockerar de DLL:er ett lokalt bygge ger, så dotnet test kan inte köra dem på maskinen. På Windows
+# körs därför samma kontroll i .NET SDK-containern, med repot kopierat in utan bin/ och obj/; NuGet-paketen och Chromium cachas
+# i volymer. CHECK_NATIVE=1 kör den på maskinen ändå.
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    if [ "${CHECK_NATIVE:-}" != 1 ]; then
+      docker info >/dev/null 2>&1 \
+        || fail "Docker svarar inte. På Windows körs kontrollen i .NET SDK-containern: starta Docker Desktop (eller CHECK_NATIVE=1)."
+      sdk="mcr.microsoft.com/dotnet/sdk:$(sed -n 's/.*"version": *"\([0-9]*\.[0-9]*\)\..*/\1/p' global.json)"
+      MSYS_NO_PATHCONV=1 exec docker run --rm -e CHECK_IN_CONTAINER=1 -e PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+        -v "$(cygpath -w "$ROOT"):/mnt/repo:ro" -v dotnet-check-nuget:/root/.nuget/packages -v dotnet-check-playwright:/ms-playwright \
+        "$sdk" bash -c 'mkdir /src && tar -C /mnt/repo --exclude=bin --exclude=obj -cf - . | tar -C /src -xf - && cd /src && bash eng/check.sh "$@"' \
+        check "$@"
+    fi ;;
+esac
+
 shared=0 systemmap=0 testgen=0 repository=0 ci_only=0
 format=""   # lösningarna vars C#-filer ändrats
 everything() {
@@ -82,7 +98,15 @@ fi
 
 for s in "${suites[@]+"${suites[@]}"}"; do
   step "dotnet test $s"
-  dotnet test "$s" --nologo -v q
+  case "${CHECK_IN_CONTAINER:-}:$s" in
+    1:systemmap/*|1:testgen/*)
+      # Containern har ingen Chromium för UI-testerna; playwright.ps1 i testprojektet installerar den, som i CI.
+      dotnet build "$s" --nologo -v q
+      ps1="$(ls "${s%%/*}"/tests/*/bin/Debug/net10.0/playwright.ps1 2>/dev/null | head -1)"
+      [ -z "$ps1" ] || pwsh "$ps1" install --with-deps chromium >/dev/null
+      dotnet test "$s" --nologo -v q --no-build ;;
+    *) dotnet test "$s" --nologo -v q ;;
+  esac
 done
 
 for s in $format; do

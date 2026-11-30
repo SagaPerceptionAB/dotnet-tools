@@ -19,7 +19,26 @@ Säkerhet i korthet (vad verktygen skyddar och vad man bör tänka på) står i 
 
 ## Installera
 
-Paketen finns ännu inte på nuget.org. Bygg dem från källkoden (.NET 10 SDK) och installera från katalogen `nupkg`. Versionerna är förhandsversioner (se [eng/Versions.props](eng/Versions.props)), därför behövs `--prerelease`.
+Paketen finns ännu inte på nuget.org. [release.yml](.github/workflows/release.yml) ger ut dem till GitHub Packages
+(`https://nuget.pkg.github.com/SagaPerceptionAB/index.json`) när en tagg skjuts (se "Släppa en ny version"). Lägg till källan en
+gång och installera därifrån. Versionerna är förhandsversioner (se [eng/Versions.props](eng/Versions.props)), därför behövs `--prerelease`.
+
+```
+dotnet nuget add source https://nuget.pkg.github.com/SagaPerceptionAB/index.json --name sagaperception --username DITT-ANVÄNDARNAMN --password DIN-TOKEN --store-password-in-clear-text
+dotnet tool install -g SagaPerception.TestGen.Cli --prerelease
+dotnet tool install -g SagaPerception.SystemMap.Cli --prerelease
+```
+
+Eller som lokala verktyg i ett projekt, med ett verktygsmanifest:
+
+```
+dotnet new tool-manifest
+dotnet tool install SagaPerception.TestGen.Cli --prerelease
+dotnet tool install SagaPerception.SystemMap.Cli --prerelease
+dotnet tool restore
+```
+
+En version som inte är utgiven går att bygga från källkoden (.NET 10 SDK) och installera från katalogen `nupkg`:
 
 ```
 dotnet pack testgen/src/SagaPerception.TestGen.NUnit -c Release -o nupkg   # testprojektet som testgen init skapar använder det här paketet
@@ -27,15 +46,6 @@ dotnet pack testgen/src/TestGen.Cli -c Release -o nupkg
 dotnet pack systemmap/src/SystemMap.Cli -c Release -o nupkg
 dotnet tool install -g SagaPerception.TestGen.Cli --add-source nupkg --prerelease
 dotnet tool install -g SagaPerception.SystemMap.Cli --add-source nupkg --prerelease
-```
-
-Eller som lokala verktyg i ett projekt, med ett verktygsmanifest:
-
-```
-dotnet new tool-manifest
-dotnet tool install SagaPerception.TestGen.Cli --add-source nupkg --prerelease
-dotnet tool install SagaPerception.SystemMap.Cli --add-source nupkg --prerelease
-dotnet tool restore
 ```
 
 SagaPerception AB ger ut paketen till organisationens privata GitHub Packages-flöde; det kräver en token med `read:packages`.

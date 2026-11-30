@@ -54,15 +54,6 @@
       "args": ["build", "${workspaceFolder}/SagaPerception.Tools.slnx", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
       "problemMatcher": "$msCompile",
       "group": "build"
-    },
-    {
-      "label": "test testing",
-      "detail": "Kör testerna i Testing.slnx",
-      "type": "process",
-      "command": "dotnet",
-      "args": ["test", "${workspaceFolder}/testing/Testing.slnx", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
-      "problemMatcher": "$msCompile",
-      "group": "test"
     }
   ]
 }

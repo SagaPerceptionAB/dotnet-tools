@@ -29,12 +29,3 @@ machine-readable codes, JSON keys and flags are English (`docs/adr/0003`).
   `git config core.hooksPath .githooks`. It tests the affected solutions and formats the ones whose C# changed, by the same
   rules as `changes`; the samples, the package smoke test, CodeQL, audit and Windows stay in CI. Docs alone run nothing.
   `eng/check.sh --all` runs everything it covers. Keep its rules in step with the `changes` job.
-
-## Working agreement
-
-- Ask the owner one question at a time, in the question dialog (AskUserQuestion), recommended option first, and send a push notification just before it. Ask only what is genuinely theirs to decide; pick the obvious default yourself and say so.
-- Before a choice between designs, sound it out with the owner first: one recommendation with its reason, not a survey of options.
-- A visual change goes, in this order: screenshots before and after, so the owner sees what moved → the owner's approval of them (a correction starts again at the screenshots) → a `/simplify` pass over the diff → the pull request. A change with nothing to see starts at `/simplify`.
-- Commits are authored as the owner, `Imamyable <37723862+Imamyable@users.noreply.github.com>`, unsigned. A cloud container can reset `git config` on a restart: check `user.name` before every commit.
-- No `Co-Authored-By`, no "Generated with", no mention of Claude or AI in commits, pull requests or GitHub comments.
-- Claude commits and pushes one topic per branch (`<session branch>-<topic>`) and opens one pull request per topic; the owner reviews and merges. Never push to the default branch.

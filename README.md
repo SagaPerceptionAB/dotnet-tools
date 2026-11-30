@@ -81,6 +81,7 @@ shared/           CommandLine: kod som verktygen delar
 samples/          exemplet Shop, som verktygen provas mot
 tests/            Repository.Tests: arkitekturreglerna för hela repot
 docs/adr/         besluten bakom verktygen
+docs/systemkarta-design.md  reglerna för hur systemkartan ser ut
 .github/workflows ci.yml (bygge, test, kodanalys och paketprov för det en PR påverkar, allt varje måndag) och release.yml (ger ut paket vid tagg)
 testgen.sh        startar testgen från källkoden (Windows: testgen.cmd)
 ```

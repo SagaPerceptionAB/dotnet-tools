@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Kör eng/check.sh för det som pushas. Slå på en gång per klon: git config core.hooksPath .githooks
+# Hoppa över en gång (t.ex. bara en branch som tas bort): git push --no-verify
+set -euo pipefail
+
+zero=0000000000000000000000000000000000000000
+ranges=()
+while read -r _ local_sha _ remote_sha; do
+  [ "$local_sha" != "$zero" ] || continue   # en branch som tas bort
+  if [ "$remote_sha" != "$zero" ] && git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    ranges+=("$remote_sha $local_sha")
+  else   # en ny branch: allt sedan main
+    base="$(git merge-base origin/main "$local_sha" 2>/dev/null || true)"
+    if [ -n "$base" ]; then ranges+=("$base $local_sha"); else ranges+=("--all"); fi
+  fi
+done
+
+root="$(git rev-parse --show-toplevel)"
+for r in "${ranges[@]+"${ranges[@]}"}"; do
+  # shellcheck disable=SC2086 # avsiktligt: "<bas> <topp>" blir två argument
+  "$root/eng/check.sh" $r < /dev/null || {
+    echo >&2
+    echo "pre-push: eng/check.sh föll, inget pushades. Rätta felet (eller git push --no-verify om du vet varför)." >&2
+    exit 1
+  }
+done

@@ -75,7 +75,7 @@ if [ "${#suites[@]}" -eq 0 ] && [ -z "$format" ]; then
   if [ $ci_only = 1 ]; then
     echo "eng/check.sh: det ändrade prövas bara i CI (exemplen eller paketprovet), inget att köra lokalt."
   else
-    echo "eng/check.sh: bara dokumentation ändrad, inget att testa."
+    echo "eng/check.sh: inget som testas lokalt ändrat (dokumentation, editor- eller hookfiler)."
   fi
   exit 0
 fi

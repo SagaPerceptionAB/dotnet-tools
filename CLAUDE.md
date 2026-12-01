@@ -19,7 +19,14 @@ machine-readable codes, JSON keys and flags are English (`docs/adr/0003`).
 - testgen reads the spec in the app's own process, so it stays on the `Microsoft.OpenApi` major that ASP.NET Core's
   `AddOpenApi()` requires (2.x for .NET 10); Dependabot ignores its majors for that reason (`docs/adr/0007`).
 - The slow `testgen init` test uses a `ProjectReference` (`TESTGEN_LIBRARY_PROJECT`), never a local feed: a package with a fixed
-  version stays in the NuGet cache and the next run would test old code (`docs/adr/0007`).
+  version stays in the NuGet cache and the next run would test old code (`docs/adr/0007`). The same holds for a repacked
+  `SagaPerception.SystemMap.AspNetCore`: clear `~/.nuget/packages/sagaperception.systemmap.aspnetcore` and run
+  `dotnet build-server shutdown`, or the old `build/*.targets` keep running.
+- The repo is public: a pushed branch, a commit, a pull request and an issue are visible to everyone at once. Before every push,
+  read the diff and the messages for internal product, customer or company names and for anything copied from a private repo.
+- `samples/` holds one sample app, Shop (`ShopApi` and `ShopWeb`). A feature that needs a richer example extends it and does not
+  add a second one beside it; `samples/ShopApi` and port 5080 stay, since `ShopWeb`, the docs and the tests point at them.
+- The system map's design rules are in `docs/systemkarta-design.md`; read them before changing `systemmap.js` or `systemmap.css`.
 
 ## CI
 

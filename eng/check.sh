@@ -19,6 +19,20 @@ export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 step() { printf '\n==> %s\n' "$*"; }
 fail() { printf 'FEL: %s\n' "$*" >&2; exit 1; }
 
+# Vad som ändrats läses med git här, på värden, innan kontrollen flyttar in i containern: i en worktree är .git en fil som pekar på
+# ett bibliotek utanför det som monteras in, så git fungerar inte där. Containern får listan i CHECK_CHANGED.
+if [ "${1:-}" != --all ] && [ -z "${CHECK_CHANGED+x}" ]; then
+  if [ $# -eq 2 ]; then
+    CHECK_CHANGED="$(git diff --name-only "$1" "$2")"
+  elif [ $# -eq 0 ]; then
+    base="$(git merge-base origin/main HEAD)" || fail "hittar inte origin/main (kör git fetch, eller eng/check.sh --all)"
+    CHECK_CHANGED="$( { git diff --name-only "$base"; git ls-files --others --exclude-standard; } | sort -u)"
+  else
+    fail "användning: eng/check.sh [--all | <bas> <topp>]"
+  fi
+  export CHECK_CHANGED
+fi
+
 # Smart App Control i Windows blockerar de DLL:er ett lokalt bygge ger, så dotnet test kan inte köra dem på maskinen. På Windows
 # körs därför samma kontroll i .NET SDK-containern, med repot kopierat in utan bin/ och obj/; NuGet-paketen och Chromium cachas
 # i volymer. CHECK_NATIVE=1 kör den på maskinen ändå.
@@ -28,7 +42,7 @@ case "$(uname -s)" in
       docker info >/dev/null 2>&1 \
         || fail "Docker svarar inte. På Windows körs kontrollen i .NET SDK-containern: starta Docker Desktop (eller CHECK_NATIVE=1)."
       sdk="mcr.microsoft.com/dotnet/sdk:$(sed -n 's/.*"version": *"\([0-9]*\.[0-9]*\)\..*/\1/p' global.json)"
-      MSYS_NO_PATHCONV=1 exec docker run --rm -e CHECK_IN_CONTAINER=1 -e PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+      MSYS_NO_PATHCONV=1 exec docker run --rm -e CHECK_CHANGED -e CHECK_IN_CONTAINER=1 -e PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
         -v "$(cygpath -w "$ROOT"):/mnt/repo:ro" -v dotnet-check-nuget:/root/.nuget/packages -v dotnet-check-playwright:/ms-playwright \
         "$sdk" bash -c 'mkdir /src && tar -C /mnt/repo --exclude=bin --exclude=obj -cf - . | tar -C /src -xf - && cd /src && bash eng/check.sh "$@"' \
         check "$@"
@@ -46,14 +60,7 @@ formats() { case " $format " in *" $1 "*) ;; *) format="$format $1" ;; esac; }
 if [ "${1:-}" = --all ]; then
   everything
 else
-  if [ $# -eq 2 ]; then
-    changed="$(git diff --name-only "$1" "$2")"
-  elif [ $# -eq 0 ]; then
-    base="$(git merge-base origin/main HEAD)" || fail "hittar inte origin/main (kör git fetch, eller eng/check.sh --all)"
-    changed="$( { git diff --name-only "$base"; git ls-files --others --exclude-standard; } | sort -u)"
-  else
-    fail "användning: eng/check.sh [--all | <bas> <topp>]"
-  fi
+  changed="$CHECK_CHANGED"
   while IFS= read -r f; do
     [ -n "$f" ] || continue
     case "$f" in
